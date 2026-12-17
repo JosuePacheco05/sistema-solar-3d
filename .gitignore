@@ -1,0 +1,6 @@
+# Salida de compilación de Eclipse
+bin/
+# LWJGL 2 y Slick-Util se descargan aparte (ver README)
+lib/
+# Audio: no se publica (ver README)
+res/*.wav

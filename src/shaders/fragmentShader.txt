@@ -1,0 +1,55 @@
+#version 150
+
+in vec2 pass_textureCoords;
+in vec3 surfaceNormal;
+in vec3 toLightVector;
+in vec3 toCameraVector;       // Clase 11
+
+out vec4 out_Color;
+
+uniform sampler2D textureSampler;
+uniform vec3 lightColour;
+uniform float shineDamper;    // Clase 11
+uniform float reflectivity;   // Clase 11
+uniform float emissive;       // Proyecto final: 1.0 = el objeto da luz (el Sol)
+uniform float glow;           // Proyecto final: 1.0 = resplandor aditivo (se suma a lo que hay detrás)
+
+void main(void){
+    vec4 textureColour = texture(textureSampler, pass_textureCoords);
+
+    // Proyecto final: resplandores. El alfa de la textura dice cuánta luz se suma.
+    if(glow > 0.5){
+        out_Color = vec4(textureColour.rgb * textureColour.a, 1.0);
+        return;
+    }
+
+    if(textureColour.a < 0.5){
+        discard;              // partes transparentes (huecos del anillo de Saturno)
+    }
+
+    // Proyecto final: el Sol no se ilumina, brilla con su propio color
+    if(emissive > 0.5){
+        out_Color = textureColour;
+        return;
+    }
+
+    // Clase 10: luz difusa
+    vec3 unitNormal = normalize(surfaceNormal);
+    vec3 unitLightVector = normalize(toLightVector);
+
+    float nDot1 = dot(unitNormal, unitLightVector);
+    float brightness = max(nDot1, 0.12);  // luz mínima del lado nocturno (Clase 12; más baja = más contraste)
+    vec3 diffuse = brightness * lightColour;
+
+    // Clase 11: brillo especular
+    vec3 unitVectorToCamera = normalize(toCameraVector);
+    vec3 lightDirection = -unitLightVector;
+    vec3 reflectedLightDirection = reflect(lightDirection, unitNormal);
+
+    float specularFactor = dot(reflectedLightDirection, unitVectorToCamera);
+    specularFactor = max(specularFactor, 0.0);
+    float dampedFactor = pow(specularFactor, shineDamper);
+    vec3 finalSpecular = dampedFactor * reflectivity * lightColour;
+
+    out_Color = vec4(diffuse, 1.0) * textureColour + vec4(finalSpecular, 0.0);
+}
