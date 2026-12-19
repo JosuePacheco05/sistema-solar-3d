@@ -49,7 +49,7 @@ public class MainGameLoop {
         AudioMaster.init();
         Random random = new Random(2026);
 
-        // ================= AUDIO =================
+        // Audio
         int musicBuffer = AudioMaster.loadSound("musica_espacial");
         int humBuffer = AudioMaster.loadSound("zumbido_ovni");
         Source music = new Source(false);
@@ -57,7 +57,7 @@ public class MainGameLoop {
         music.setVolume(0.6f);
         music.play(musicBuffer);
 
-        // ================= FONDO: NEBULOSA + ESTRELLAS =================
+        // Fondo: nebulosa + estrellas
         RawModel sphere = OBJLoader.loadObjModel("planeta", loader);
         // Ambos siguen a la cámara, así que nunca se alcanzan (efecto de "infinito").
         // Se inclinan 60° para que la Vía Láctea cruce el cielo en diagonal.
@@ -65,7 +65,7 @@ public class MainGameLoop {
         Entity stars = new Entity(glow(StarfieldGenerator.generate(loader, 6000, 420, 7), loader, "estrellas"),
                 new Vector3f(), 60, 0, 0, 1);
 
-        // ================= SOL =================
+        // Sol
         TexturedModel solModel = texturedModel(sphere, loader, "sol");
         solModel.getTexture().setEmissive(true);           // brilla con luz propia
         Planet sol = new Planet(solModel, 6f, 0, 0, 0.05f, 0, 0, null);
@@ -74,7 +74,7 @@ public class MainGameLoop {
         Entity corona = new Entity(glow(disk, loader, "resplandor_sol"), new Vector3f(), 0, 0, 0, 13);
         Entity halo = new Entity(glow(disk, loader, "halo_sol"), new Vector3f(), 0, 0, 0, 42);
 
-        // ================= PLANETAS =================
+        // Planetas
         // Planet(modelo, radio, radioÓrbita, velÓrbita, velGiro, inclinaciónEje, ánguloInicial, centro)
         List<Planet> planetas = new ArrayList<Planet>();
         Planet mercurio = new Planet(texturedModel(sphere, loader, "mercurio"), 0.5f, 10, 0.60f, 0.2f, 0, 30, null);
@@ -116,7 +116,7 @@ public class MainGameLoop {
                     new Vector3f(0, 0, 0), 0, 0, 0, 1));
         }
 
-        // ================= CINTURÓN DE ASTEROIDES (entre Marte y Júpiter) =================
+        // Cinturón de asteroides (entre Marte y Júpiter)
         TexturedModel[] rocas = new TexturedModel[4];
         int rocaTexture = loader.loadTexture("asteroide");
         for (int i = 0; i < rocas.length; i++) {
@@ -127,7 +127,7 @@ public class MainGameLoop {
             asteroides.add(new Asteroid(rocas[i % rocas.length], random, 27f, 32.5f));
         }
 
-        // ================= COMETAS =================
+        // Cometas
         TexturedModel nucleo = new TexturedModel(AsteroidGenerator.generate(loader, 999),
                 new ModelTexture(loader.loadTexture("hielo")));
         TexturedModel coma = glow(disk, loader, "coma");
@@ -139,7 +139,7 @@ public class MainGameLoop {
         cometas.add(new Comet(nucleo, coma, colaIonica, colaPolvo, 62, 0.85f, 18, 40, 270));
         cometas.add(new Comet(nucleo, coma, colaIonica, colaPolvo, 48, 0.78f, -25, 160, 100));
 
-        // ================= NAVES CON ALIENS =================
+        // Naves con aliens
         Spaceship.Models naveModels = new Spaceship.Models();
         naveModels.hull = new TexturedModel(LatheGenerator.generate(loader,
                 new float[] { 0f, 0.35f, 0.75f, 0.95f, 1.0f, 0.95f, 0.75f, 0.45f, 0.2f, 0f },
@@ -171,7 +171,7 @@ public class MainGameLoop {
         naves.add(new Spaceship(naveModels, jupiter, 5.5f, 1.5f, -0.8f, 0.5f, 90, false, new Source(true), humBuffer));
         naves.add(new Spaceship(naveModels, saturno, 6.5f, -1.2f, 0.6f, 0.45f, 200, false, new Source(true), humBuffer));
 
-        // ================= CÁMARA Y RENDER =================
+        // Cámara y render
         OrbitCamera camera = new OrbitCamera(150, 28, 0);
         MasterRenderer renderer = new MasterRenderer();
 
@@ -184,7 +184,7 @@ public class MainGameLoop {
 
         while (!Display.isCloseRequested()) {
 
-            // ---------- Teclado: eventos de una sola pulsación ----------
+            // Teclado: eventos de una sola pulsación
             while (Keyboard.next()) {
                 if (!Keyboard.getEventKeyState()) continue;
                 int key = Keyboard.getEventKey();
@@ -223,7 +223,7 @@ public class MainGameLoop {
             }
             float dt = paused ? 0 : SPEEDS[speedIndex];
 
-            // ---------- Actualizar el mundo ----------
+            // Actualizar el mundo
             sol.update(dt);
             for (Planet p : planetas) p.update(dt);
             luna.update(dt);
@@ -248,7 +248,7 @@ public class MainGameLoop {
             }
             AudioMaster.setListener(camPos, camera.getForward());
 
-            // ---------- Mandar todo a dibujar ----------
+            // Mandar todo a dibujar
             renderer.processEntity(nebula);
             renderer.processEntity(stars);
             renderer.processEntity(sol);

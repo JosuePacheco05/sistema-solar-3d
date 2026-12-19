@@ -15,7 +15,7 @@ import org.lwjgl.util.WaveData;
 import org.lwjgl.util.vector.Vector3f;
 
 // Proyecto final: audio con OpenAL (ya viene dentro de lwjgl.jar y los DLL OpenAL32/OpenAL64 de lib/natives)
-// Se encarga de iniciar OpenAL, cargar archivos .wav a buffers y mover al "oyente" junto con la cámara.
+// Inicia OpenAL, carga los .wav a buffers y mueve al "oyente" junto con la cámara.
 public class AudioMaster {
 
     private static List<Integer> buffers = new ArrayList<Integer>();
